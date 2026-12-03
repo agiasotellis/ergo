@@ -8,7 +8,7 @@ const LINK_HOST = 'ergo-tasks.vercel.app';
 const config: ExpoConfig = {
   name: 'ergo',
   slug: 'ergo',
-  version: '1.0.0',
+  version: '1.0.1',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'ergo',

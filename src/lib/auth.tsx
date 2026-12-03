@@ -10,11 +10,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { getProfile } from './api';
 import { env } from './env';
 import { unregisterPush } from './push';
+import { getSigningSha1 } from '../../modules/signing-info';
 import { supabase } from './supabase';
 import type { Profile } from './types';
 
 export class AuthError extends Error {
-  constructor(public code: 'google-not-configured' | 'google-no-play' | 'cancelled' | 'invalid' | 'unconfirmed' | 'code' | 'rate' | 'other', message?: string) {
+  constructor(public code: 'google-not-configured' | 'google-no-play' | 'google-config' | 'cancelled' | 'invalid' | 'unconfirmed' | 'code' | 'rate' | 'other', message?: string) {
     super(message ?? code);
   }
 }
@@ -96,6 +97,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (isErrorWithCode(e)) {
         if (e.code === statusCodes.SIGN_IN_CANCELLED || e.code === statusCodes.IN_PROGRESS) throw new AuthError('cancelled');
         if (e.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) throw new AuthError('google-no-play');
+        // Google rejected this app copy's signing key: report the fingerprint so it can be added in Google Cloud.
+        if (String(e.code) === '10') throw new AuthError('google-config', getSigningSha1().join('\n'));
       }
       throw new AuthError('other', e instanceof Error ? e.message : String(e));
     }

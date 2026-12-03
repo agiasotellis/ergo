@@ -51,7 +51,7 @@ export default function Auth() {
         return;
       }
       const msg =
-        e.code === 'google-not-configured' ? t.auth.googleNotConfigured : e.code === 'google-no-play' ? t.auth.googleNoPlay : e.code === 'invalid' ? t.auth.invalid : e.message;
+        e.code === 'google-not-configured' ? t.auth.googleNotConfigured : e.code === 'google-config' ? `${t.auth.googleConfig}${e.message && e.message !== 'google-config' ? `\n\nSHA-1:\n${e.message}` : ''}` : e.code === 'google-no-play' ? t.auth.googleNoPlay : e.code === 'invalid' ? t.auth.invalid : e.message;
       Alert.alert('ergo', msg);
       return;
     }
